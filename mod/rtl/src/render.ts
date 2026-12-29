@@ -425,9 +425,10 @@ function codeRows(b: CodeBlock, indent: number, bullet: boolean, width: number, 
 // A Code leaf holds at most LEAF_MAX characters: longer sources are cut at line boundaries into
 // several leaves, drawn one under the other. A single longer line cannot be drawn this way.
 // Display controls other than tab and newline are dropped first (the engine refuses them in a leaf),
-// as in prose (layout.ts cleanText).
+// as in prose (layout.ts cleanText). An empty line becomes one space: in a mod's tree `Code` gives an
+// empty line no height, so the block would lose its blank lines (measured on 2.1.358).
 function chunks(raw: string): string[] {
-  const source = cleanText(raw)
+  const source = cleanText(raw).split('\n').map(line => line || ' ').join('\n')
   if (source.length <= LEAF_MAX) return [source]
   const out: string[] = []
   let cur = ''

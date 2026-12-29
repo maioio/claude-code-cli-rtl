@@ -41,3 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A marketplace in the repository:
   `claude plugin marketplace add ofekbetzalel/claude-code-cli-rtl`.
 - Design notes: how the mod works, and the Arabic and Persian design.
+
+### Fixed
+- Blank lines in code blocks keep their rows. In a mod's tree Claude Code's `Code` gives an empty line
+  no height, so a block drawn beside right-to-left text lost its blank lines.

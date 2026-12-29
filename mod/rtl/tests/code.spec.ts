@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 
 import { COMMENT, STRING } from '../src/code.ts'
 import { isolateRow, paletteFor, pieceProps, propsKey } from '../src/isolate.ts'
-import { BULLET, modelAssistant, type RowModel, type Settings } from '../src/render.ts'
+import { BULLET, LEAF_MAX, modelAssistant, type RowModel, type Settings } from '../src/render.ts'
 import { textWidth } from '../src/width.ts'
 
 const S: Settings = { mode: 'visual', base: 'rtl-share', share: 0.3 }
@@ -381,4 +381,21 @@ test('T16: Make: single quote characters inside a recipe\'s double quotes hide n
   assert.ok(dq.some(x => x.includes('x#םולש hello םלוע')), dq.join('\n'))
   const sq = rows(fence('makefile', 'all:', "\techo 'say \"hi\"' x#שלום hello עולם")).map(show)
   assert.ok(sq.some(x => x.includes('x#םולש hello םלוע')), sq.join('\n'))
+})
+
+test('blank lines of a fence keep their rows: the engine\'s Code gives an empty line no height', () => {
+  const py = rows(fence('python', 'import x', '', '# הערה', 'a = 1', '', '', 'b = 2'))
+  assert.deepEqual(py.map(show), ['<code>import x\n ', '  # הרעה', '<code>a = 1\n \n \nb = 2'])
+  // an English fence beside Hebrew prose goes to the same Code leaf
+  assert.deepEqual(rows('שלום\n\n' + fence('js', 'f()', '', 'g()')).slice(2).map(show), ['<code>f()\n \ng()'])
+  // blank first and last lines, and a blank line between two drawn lines
+  assert.deepEqual(rows(fence('python', '', '# א', '', '# ב', '')).map(show), ['<code> ', '  # א', '<code> ', '  # ב', '<code> '])
+})
+
+test('filling blank lines keeps a Code leaf within its limit', () => {
+  const body = Array.from({ length: 4000 }, (_, i) => (i % 2 ? '' : 'xxxx')).join('\n')
+  const codes = rows('שלום\n\n' + fence('', body)).filter(r => r.kind === 'code')
+  assert.ok(codes.length >= 2)
+  for (const c of codes) assert.ok(c.kind === 'code' && c.source.length <= LEAF_MAX)
+  assert.equal(codes.map(c => (c.kind === 'code' ? c.source : '')).join('\n').split('\n').length, 4000)
 })
